@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nexusai"
+version = "0.1.0"
+description = "Autonomous Financial Research Agent with Volatility Forecasting"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # --- Core Utilities ---
+    "python-dotenv",          # CORRECTED from 'dotenv'
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic",
+    "requests",
+    "tenacity",               # For your retry logic
+    
+    # --- AI & LangChain ---
+    "langgraph",
+    "langchain",
+    "langchain-core",
+    "langchain-google-genai",
+    "langchain-mcp-adapters",
+    "langchain-text-splitters",
+    "langchain-community",
+    "langchain-huggingface",  # For local embeddings
+    
+    # --- MCP Tools ---
+    "fastmcp",                # Your server library
+    "mcp",                    # The official SDK (replaces mcp-server/client)
+    
+    # --- Data & Finance ---
+    "yfinance",
+    "pandas",
+    "pandas-ta",
+    "beautifulsoup4",
+    
+    # --- Math & Derivatives ---
+    "numpy",
+    "py_vollib",
+    "scipy",
+    
+    # --- Machine Learning ---
+    "scikit-learn",
+    "joblib",
+    "xgboost",
+    "torch",
+    "torchvision",
+    "faiss-cpu",              # CPU version for RAG
+    "sentence-transformers",
+    
+    # --- Logging & Tracing ---
+    "lunary",
+    "markdown"
+]
+
+# --- CRITICAL FIX FOR BUILD ERROR ---
+[tool.setuptools]
+py-modules = ["client", "server", "app"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tools*"]
+exclude = ["data", "models", "notebooks", "venv", ".venv"]
