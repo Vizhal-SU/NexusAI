@@ -85,6 +85,8 @@ async def main():
     print("Fetching tools from remote server...")
 
     tools = await mcp_client.get_tools()
+    for t in tools:
+        t.handle_tool_error = True  # Continue on tool errors
     print("Available tools:", [tool.name for tool in tools])
     
     all_tools = tools
@@ -129,8 +131,12 @@ async def main():
                     {state['messages'][0].content}
 
                     Based on this, you must respond by generating a list of all the tool calls that can be run in parallel right now. 
-                    The task can be done in mutiple steps. So functions like summarize document need to be done in later steps after getting the url, scraping it and then passing it in the required format.
-                    If any tool fails, ignore and move ahead with the rest of the tools.
+                    **IMPORTANT FOR READING/SUMMARIZATION:**
+                    - Do NOT use 'scrape_as_markdown' followed by a summary tool. This uses too many tokens.
+                    - **ALWAYS use 'research_url_with_rag'** directly. Pass the URL and your specific question (e.g. "Summarize the risk factors") to it.
+                    - Only use 'scrape_as_markdown' if you need to extract a specific tiny data point (like a single number).
+                    - The task can be done in mutiple steps. So functions like summarize document need to be done in later steps after getting the url, scraping it and then passing it in the required format.
+                    - If any tool fails, ignore and move ahead with the rest of the tools.
                 """
         response = llm_with_tools.invoke(prompt, config=config)
         # print("Plan: ", response)
@@ -154,8 +160,12 @@ async def main():
                 {state['messages'][0].content}
 
                 Based on this, you must respond by generating a list of all the tool calls that can be run in parallel right now.
-                The task can be done in mutiple steps. So functions like summarize document need to be done in later steps after getting the url, scraping it and then passing it in the required format.
-                If any tool fails, ignore and move ahead with the rest of the tools.
+                **IMPORTANT FOR READING/SUMMARIZATION:**
+                    - Do NOT use 'scrape_as_markdown' followed by a summary tool. This uses too many tokens.
+                    - **ALWAYS use 'research_url_with_rag'** directly. Pass the URL and your specific question (e.g. "Summarize the risk factors") to it.
+                    - Only use 'scrape_as_markdown' if you need to extract a specific tiny data point (like a single number).
+                    - The task can be done in mutiple steps. So functions like summarize document need to be done in later steps after getting the url, scraping it and then passing it in the required format.
+                    - If any tool fails, ignore and move ahead with the rest of the tools.
         """
         
         response = llm_with_tools.invoke(prompt, config=config)
@@ -239,8 +249,8 @@ async def main():
 
 
     # --- 6. Run the Agent ---
-    query = "I am bullish on NVDA and want to find a suitable options strategy for the next monthly expiry."
-    # query = "Give me a full quantitative and qualitative analysis of Tesla- both stocks and options. Provide me with a detailed report. Search for latest news, SEC filings, fundamentals, technical indicators and option chain data to support your analysis."
+    # query = "I am bullish on NVDA and want to find a suitable options strategy for the next monthly expiry."
+    query = "Give me a full quantitative and qualitative analysis of Tesla- both stocks and options. Provide me with a detailed report. Search for latest news, SEC filings, fundamentals, technical indicators and option chain data to support your analysis."
     # query = "Find recent articles discussing the potential impact of quantum computing on cybersecurity stocks."
     # query = "Get SEC filing for MSFT and explain it in detail along with its technical indicator and option chains"
     inputs = {"messages": [HumanMessage(content=query)]}
